@@ -33,10 +33,14 @@ if [ -z "$TAGS" ]; then
 		echo "ERROR: cannot parse $NV_TEGRA_RELEASE" >&2; exit 1
 	fi
 
-	TAGS="jetson_${L4T_MAJOR}.${L4T_MINOR}.${L4T_PATCH}"
+	# NVIDIA tags some patch releases late or with _GA suffix, fall back to earlier patches
+	for ((PATCH = L4T_PATCH; PATCH >= 0; PATCH--)); do
+		PATCH_TAG="jetson_${L4T_MAJOR}.${L4T_MINOR}.${PATCH}"
+		TAGS+="$PATCH_TAG ${PATCH_TAG}_GA "
+	done
 
-	# NVIDIA mostly omits .0 patch in GitLab tags (jetson_36.5), but not always (jetson_39.2.0)
-	if [ "$L4T_PATCH" = "0" ]; then TAGS="jetson_${L4T_MAJOR}.${L4T_MINOR} $TAGS"; fi
+	# NVIDIA mostly omits .0 patch in GitLab tags (jetson_36.5)
+	TAGS+="jetson_${L4T_MAJOR}.${L4T_MINOR}"
 fi
 
 mkdir -p "${DT_HEADER%/*}"
