@@ -127,6 +127,33 @@ On JetPack 7, VIC no longer does the RGB conversion `nvvidconv` needs to feed
 `nveglglessink`, which fails with `NvVicCompose Failed`. `nv3dsink` takes the
 NVMM buffers straight from Argus, so no conversion is needed.
 
+Stream cam1 at 120 fps (C overlay):
+
+```bash
+gst-launch-1.0 -e nvarguscamerasrc sensor-id=0 ! \
+   'video/x-raw(memory:NVMM),width=1920,height=1200,framerate=120/1' ! \
+   nv3dsink
+```
+
+> [!IMPORTANT]
+> `nvarguscamerasrc` copies frames through VIC, which caps Argus below 120 fps on default clock. With VIC `performance` governor enabled, Orin NX 16 GB reaches 120 fps from 15 W power mode. Binned mode reaches about 205 fps at 15 W and 233 fps at 25 W.
+
+<details>
+<summary>VIC governor</summary>
+
+Enable VIC `performance` governor and keep it across reboots:
+
+```bash
+echo performance | sudo tee /sys/class/devfreq/15340000.vic/governor
+sudo mkdir -p /etc/systemd/system/nvpower.service.d
+sudo tee /etc/systemd/system/nvpower.service.d/vic-performance.conf <<'EOF'
+[Service]
+ExecStartPost=/bin/sh -c "echo performance > /sys/class/devfreq/15340000.vic/governor"
+EOF
+```
+
+</details>
+
 ### nvgstcapture
 
 ```bash
