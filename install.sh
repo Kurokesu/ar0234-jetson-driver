@@ -103,11 +103,14 @@ dkms build -m "$PACKAGE_NAME" -v "$VERSION"
 print DKMS "install ${PACKAGE_NAME}/${VERSION}"
 dkms install -m "$PACKAGE_NAME" -v "$VERSION"
 
-# Install ISP tuning, Argus takes NITO only from L4T 39
+# Argus defaults to NITO on L4T 39.2.0 and 39.2.1, to ISP files elsewhere
 if [ "${L4T_MAJOR:-0}" -ge 39 ] && [ -n "$(find "$TUNING_DIR" -name '*.nito' 2>/dev/null)" ]; then
 	print COPY "NITO tuning -> $NVCAM_SETTINGS"
 	cp "$TUNING_DIR"/*.nito "$NVCAM_SETTINGS/"
-elif [ -d "$TUNING_DIR" ]; then
+fi
+
+# Install ISP tuning
+if [ -d "$TUNING_DIR" ]; then
 	print COPY "ISP tuning -> $NVCAM_SETTINGS"
 	for ISP in "$TUNING_DIR"/*.isp; do
 		NAME="${ISP##*/}"
