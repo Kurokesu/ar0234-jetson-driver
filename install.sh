@@ -54,6 +54,13 @@ if [ ! -e "/lib/modules/$(uname -r)/build/Makefile" ]; then
 	exit 1
 fi
 
+# Check for NVIDIA OOT headers, module builds against nvidia-oot or nvidia-public
+if [ ! -d /usr/src/nvidia/nvidia-oot ] && [ ! -d /usr/src/nvidia/nvidia-public ]; then
+	echo "Error: NVIDIA OOT headers not found. Run:" >&2
+	echo "sudo apt install -y nvidia-l4t-kernel-oot-headers" >&2
+	exit 1
+fi
+
 # Remove DKMS registrations matching sensor name, sweep their source trees
 dkms status 2>/dev/null | sed 's/[,:].*//' | sort -u | while read -r ENTRY; do
 	case "${ENTRY%%/*}" in
