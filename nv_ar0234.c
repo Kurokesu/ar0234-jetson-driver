@@ -12,12 +12,11 @@
 
 #include <linux/slab.h>
 #include <linux/uaccess.h>
-#include <linux/gpio.h>
+#include <linux/gpio/consumer.h>
 #include <linux/module.h>
 #include <linux/seq_file.h>
 #include <linux/of.h>
 #include <linux/of_device.h>
-#include <linux/of_gpio.h>
 
 #include <media/tegra_v4l2_camera.h>
 #include <media/tegracam_core.h>
@@ -77,6 +76,7 @@ struct ar0234 {
 	struct v4l2_subdev *subdev;
 	struct camera_common_data *s_data;
 	struct tegracam_device *tc_dev;
+	struct gpio_desc *reset_gpiod;
 	u16 frame_length_lines;
 	u16 mfr_30ba_val;
 	s64 exposure_us;
@@ -306,6 +306,7 @@ static struct tegracam_ctrl_ops ar0234_ctrl_ops = {
 static int ar0234_power_on(struct camera_common_data *s_data)
 {
 	int err = 0;
+	struct ar0234 *priv = (struct ar0234 *)s_data->priv;
 	struct camera_common_power_rail *pw = s_data->power;
 	struct camera_common_pdata *pdata = s_data->pdata;
 	struct device *dev = s_data->dev;
@@ -320,11 +321,11 @@ static int ar0234_power_on(struct camera_common_data *s_data)
 		return err;
 	}
 
-	if (pw->reset_gpio) {
-		if (gpiod_cansleep(gpio_to_desc(pw->reset_gpio)))
-			gpio_set_value_cansleep(pw->reset_gpio, 0);
+	if (priv->reset_gpiod) {
+		if (gpiod_cansleep(priv->reset_gpiod))
+			gpiod_set_value_cansleep(priv->reset_gpiod, 0);
 		else
-			gpio_set_value(pw->reset_gpio, 0);
+			gpiod_set_value(priv->reset_gpiod, 0);
 	}
 
 	if (unlikely(!(pw->avdd || pw->iovdd || pw->dvdd)))
@@ -353,13 +354,13 @@ static int ar0234_power_on(struct camera_common_data *s_data)
 	usleep_range(10, 20);
 
 skip_power_seqn:
-	if (pw->reset_gpio) {
+	if (priv->reset_gpiod) {
 		usleep_range(1000, 2000);
 
-		if (gpiod_cansleep(gpio_to_desc(pw->reset_gpio)))
-			gpio_set_value_cansleep(pw->reset_gpio, 1);
+		if (gpiod_cansleep(priv->reset_gpiod))
+			gpiod_set_value_cansleep(priv->reset_gpiod, 1);
 		else
-			gpio_set_value(pw->reset_gpio, 1);
+			gpiod_set_value(priv->reset_gpiod, 1);
 	}
 
 	usleep_range(10000, 20000);
@@ -383,6 +384,7 @@ ar0234_avdd_fail:
 static int ar0234_power_off(struct camera_common_data *s_data)
 {
 	int err = 0;
+	struct ar0234 *priv = (struct ar0234 *)s_data->priv;
 	struct camera_common_power_rail *pw = s_data->power;
 	struct camera_common_pdata *pdata = s_data->pdata;
 	struct device *dev = s_data->dev;
@@ -396,11 +398,11 @@ static int ar0234_power_off(struct camera_common_data *s_data)
 			return err;
 		}
 	} else {
-		if (pw->reset_gpio) {
-			if (gpiod_cansleep(gpio_to_desc(pw->reset_gpio)))
-				gpio_set_value_cansleep(pw->reset_gpio, 0);
+		if (priv->reset_gpiod) {
+			if (gpiod_cansleep(priv->reset_gpiod))
+				gpiod_set_value_cansleep(priv->reset_gpiod, 0);
 			else
-				gpio_set_value(pw->reset_gpio, 0);
+				gpiod_set_value(priv->reset_gpiod, 0);
 		}
 
 		usleep_range(10, 10);
@@ -438,9 +440,6 @@ static int ar0234_power_put(struct tegracam_device *tc_dev)
 	pw->dvdd = NULL;
 	pw->avdd = NULL;
 	pw->iovdd = NULL;
-
-	if (likely(pw->reset_gpio))
-		gpio_free(pw->reset_gpio);
 
 	return 0;
 }
@@ -495,15 +494,6 @@ static int ar0234_power_get(struct tegracam_device *tc_dev)
 		goto done;
 	}
 
-	/* Reset or ENABLE GPIO */
-	pw->reset_gpio = pdata->reset_gpio;
-	err = gpio_request(pw->reset_gpio, "cam_reset_gpio");
-	if (err < 0) {
-		dev_err(dev, "%s: unable to request reset_gpio (%d)\n",
-			__func__, err);
-		goto done;
-	}
-
 done:
 	pw->state = SWITCH_OFF;
 
@@ -517,9 +507,7 @@ ar0234_parse_dt(struct tegracam_device *tc_dev)
 	struct device_node *np = dev->of_node;
 	struct camera_common_pdata *board_priv_pdata;
 	const struct of_device_id *match;
-	struct camera_common_pdata *ret = NULL;
 	int err = 0;
-	int gpio;
 
 	if (!np)
 		return NULL;
@@ -534,15 +522,6 @@ ar0234_parse_dt(struct tegracam_device *tc_dev)
 		devm_kzalloc(dev, sizeof(*board_priv_pdata), GFP_KERNEL);
 	if (!board_priv_pdata)
 		return NULL;
-
-	gpio = of_get_named_gpio(np, "reset-gpios", 0);
-	if (gpio < 0) {
-		if (gpio == -EPROBE_DEFER)
-			ret = ERR_PTR(-EPROBE_DEFER);
-		dev_err(dev, "reset-gpios not found\n");
-		goto error;
-	}
-	board_priv_pdata->reset_gpio = (unsigned int)gpio;
 
 	err = of_property_read_string(np, "mclk", &board_priv_pdata->mclk_name);
 	if (err)
@@ -562,11 +541,6 @@ ar0234_parse_dt(struct tegracam_device *tc_dev)
 	board_priv_pdata->has_eeprom = of_property_read_bool(np, "has-eeprom");
 
 	return board_priv_pdata;
-
-error:
-	devm_kfree(dev, board_priv_pdata);
-
-	return ret;
 }
 
 static int ar0234_set_mode(struct tegracam_device *tc_dev)
@@ -773,6 +747,11 @@ static int ar0234_probe(struct i2c_client *client,
 	tc_dev = devm_kzalloc(dev, sizeof(struct tegracam_device), GFP_KERNEL);
 	if (!tc_dev)
 		return -ENOMEM;
+
+	priv->reset_gpiod = devm_gpiod_get(dev, "reset", GPIOD_ASIS);
+	if (IS_ERR(priv->reset_gpiod))
+		return dev_err_probe(dev, PTR_ERR(priv->reset_gpiod),
+				     "unable to request reset_gpio\n");
 
 	priv->i2c_client = tc_dev->client = client;
 	tc_dev->dev = dev;
