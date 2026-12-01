@@ -80,7 +80,7 @@ sudo dmesg | grep ar0234
 
 Expected output (dual):
 
-```
+```text
 nv_ar0234: module verification failed: signature and/or required key missing - tainting kernel
 ar0234 9-0010: tegracam sensor driver:ar0234_v2.0.6
 tegra-camrtc-capture-vi tegra-capture-vi: subdev ar0234 9-0010 bound
@@ -94,14 +94,12 @@ tegra-camrtc-capture-vi tegra-capture-vi: subdev ar0234 10-0010 bound
 
 Sensor modes, selected with Argus `sensor-mode` or V4L2 `sensor_mode`:
 
-| Mode                            | Port | Data rate / lane | Lanes | Bit depth | Width | Height | Max fps |
-| ------------------------------- | ---- | ---------------- | ----- | --------- | ----- | ------ | ------- |
-| **1920×1200 (full resolution)** |      |                  |       |           |       |        |         |
-| 0                               | cam0 | 900 Mbps         | 2     | 10        | 1920  | 1200   | 60 fps  |
-| 0                               | cam1 | 900 Mbps         | 4     | 10        | 1920  | 1200   | 120 fps |
-| **960×600 (2×2 binned)**        |      |                  |       |           |       |        |         |
-| 1                               | cam0 | 900 Mbps         | 2     | 10        | 960   | 600    | 118 fps |
-| 1                               | cam1 | 900 Mbps         | 4     | 10        | 960   | 600    | 236 fps |
+| Mode | Resolution | Port | Lanes | Bit depth | V4L2 format | Data rate / lane | Max fps |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1920×1200 | cam0 | 2 | 10 | `BA10` | 900 Mbps | 60 fps |
+| 0 | 1920×1200 | cam1 | 4 | 10 | `BA10` | 900 Mbps | 120 fps |
+| 1 | 960×600 (2×2 binned) | cam0 | 2 | 10 | `BA10` | 900 Mbps | 118 fps |
+| 1 | 960×600 (2×2 binned) | cam1 | 4 | 10 | `BA10` | 900 Mbps | 236 fps |
 
 *Without `sensor-mode`, `nvarguscamerasrc` picks mode from requested resolution and frame rate.*
 
@@ -326,7 +324,7 @@ sudo systemctl restart nvargus-daemon
 
 On JetPack 6 camera RTCPU suspends after 5 s idle and redoes NVCSI calibration on resume. When that fails, next Argus (`nvarguscamerasrc`) launch gets no frames until reboot:
 
-```
+```text
 SCF: Error InvalidState: Timeout!! Skipping requests on sensor GUID 0 ... (FusaCaptureViCsiHw.cpp, function waitCsiFrameStart())
 ```
 
