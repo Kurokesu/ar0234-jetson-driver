@@ -57,7 +57,7 @@ Use Jetson-IO to configure CSI connector:
 sudo /opt/nvidia/jetson-io/jetson-io.py
 ```
 
-Navigate through the menu:
+Navigate menu:
 
 1. Configure Jetson CSI Connector (named "22pin" on 6.2.2+, "24pin" on 6.2.1)
 2. Configure for compatible hardware
@@ -201,7 +201,7 @@ v4l2-ctl -d /dev/video0 \
 
 ## Trigger modes
 
-AR0234 supports two external trigger modes. Both use `TRIG` pin on camera module as external signal input. `TRIG` is a **1.8 V logic level** input wired directly to sensor. Trigger pulse only initiates capture, exposure time remains controlled by sensor's integration time register.
+AR0234 supports two external trigger modes. Both use `TRIG` pin on camera module as external signal input. `TRIG` is **1.8 V logic level** input wired directly to sensor. Trigger pulse only initiates capture, exposure time remains controlled by sensor's integration time register.
 
 `TRIG` and `FLASH` signals are available on AUX connector:
 
@@ -210,7 +210,7 @@ AR0234 supports two external trigger modes. Both use `TRIG` pin on camera module
 *Full module pinout and AUX connector part number are documented in [234x-CSI wiki page](https://wiki.kurokesu.com/books/mipi-csi2-camera-modules/page/234x-csi).*
 
 | trigger_mode | Description |
-| ------------ | ----------- |
+| --- | --- |
 | 0 | Off (free-running, default) |
 | 1 | External trigger (pulsed/automatic) |
 | 2 | Sync-sink |
@@ -219,14 +219,14 @@ AR0234 supports two external trigger modes. Both use `TRIG` pin on camera module
 
 Sensor stays in standby and waits for activity on `TRIG` pin. Exposure and readout happen sequentially: readout does not begin until exposure is complete. Two sub-modes are available:
 
-- **Pulsed**: each high pulse on `TRIG` pin captures a single frame (minimum pulse width 125 ns, 3 EXTCLK cycles at 24 MHz). Frame rate is determined by pulse frequency.
+- **Pulsed**: each high pulse on `TRIG` pin captures single frame (minimum pulse width 125 ns, 3 EXTCLK cycles at 24 MHz). Frame rate is determined by pulse frequency.
 - **Automatic**: if `TRIG` signal stays high, sensor outputs frames continuously at configured frame rate.
 
 ```bash
 echo 1 | sudo tee /sys/module/nv_ar0234/parameters/trigger_mode
 ```
 
-After enabling trigger mode, start sensor stream via `v4l2`. Frames will arrive when there is signal on `TRIG`.
+After enabling trigger mode, start sensor stream via `v4l2`. Frames arrive when there is signal on `TRIG`.
 
 ```bash
 v4l2-ctl -d /dev/video0 --set-ctrl override_capture_timeout_ms=-1 --stream-mmap --stream-count=1000 --stream-to=/dev/null
@@ -236,7 +236,7 @@ v4l2-ctl -d /dev/video0 --set-ctrl override_capture_timeout_ms=-1 --stream-mmap 
 
 ### sync-sink
 
-Sensor streams continuously but locks frame timing to external `TRIG` signal. Unlike `external-trigger`, exposure and readout overlap (pipelined), so higher framerates are possible. Trigger period must not be shorter than configured frame length.
+Sensor streams continuously but locks frame timing to external `TRIG` signal. Unlike `external-trigger`, exposure and readout overlap (pipelined), so higher frame rates are possible. Trigger period must not be shorter than configured frame length.
 
 ```bash
 echo 2 | sudo tee /sys/module/nv_ar0234/parameters/trigger_mode
@@ -250,11 +250,11 @@ echo 0 | sudo tee /sys/module/nv_ar0234/parameters/trigger_mode
 
 ## Flash output
 
-AR0234 has a `FLASH` output pin (1.8 V logic level) that goes HIGH during sensor exposure, useful for synchronizing external illumination such as strobes or LEDs.
+AR0234 `FLASH` output pin (1.8 V logic level) goes HIGH during sensor exposure, useful for synchronizing external illumination such as strobes or LEDs.
 
 | Parameter | Type | Description |
-| --------- | ---- | ----------- |
-| flash | bool | Enable flash output on FLASH pin |
+| --- | --- | --- |
+| flash | bool | Enable flash output on `FLASH` pin |
 | flash_delay | int | Signed delay (-127..127), negative = lead, positive = lag |
 
 Enable flash output:
@@ -286,7 +286,7 @@ echo N | sudo tee /sys/module/nv_ar0234/parameters/flash
 
 ## Test mode
 
-AR0234 has a built-in test pattern generator for verifying data validity.
+AR0234 has built-in test pattern generator for verifying data validity.
 
 Enable test pattern:
 
@@ -302,7 +302,7 @@ echo 0 | sudo tee /sys/module/nv_ar0234/parameters/test_mode
 ```
 
 | Test pattern code | Description |
-| ----------------- | ----------- |
+| --- | --- |
 | 0 | Off (normal operation) |
 | 1 | Solid color |
 | 2 | 100% color bar |
@@ -367,8 +367,8 @@ sudo make install # copy dtbo to /boot, rmmod + insmod
 Individual targets:
 
 ```bash
-make dtbo      # build only the device tree overlay
-make module    # build only the kernel module
+make dtbo      # build only device tree overlay
+make module    # build only kernel module
 make clean     # remove build artifacts
 ```
 
