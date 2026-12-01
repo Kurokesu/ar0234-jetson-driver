@@ -309,15 +309,12 @@ echo 0 | sudo tee /sys/module/nv_ar0234/parameters/test_mode
 
 ## ISP tuning
 
-Tuning file carries ISP parameters for this sensor: black level, white balance and color correction. Lens shading is left disabled. Global `camera_overrides.isp` applies to every camera and would shadow it, so `install.sh` retires it to `camera_overrides.isp.bak`.
-
-`install.sh` copies a file per badge, `kurokesu_front_234CSI.isp` and `kurokesu_rear_234CSI.isp`, so each camera on a dual board resolves its own.
+`install.sh` installs tuning for both ports to `/var/nvidia/nvcam/settings/` and retires global `camera_overrides.isp` to `camera_overrides.isp.bak`.
 
 To restore default ISP parameters, remove tuning files and restart Argus:
 
 ```bash
-sudo rm /var/nvidia/nvcam/settings/kurokesu_front_234CSI.isp
-sudo rm /var/nvidia/nvcam/settings/kurokesu_rear_234CSI.isp
+sudo rm /var/nvidia/nvcam/settings/kurokesu_*234CSI*
 sudo systemctl restart nvargus-daemon
 ```
 
