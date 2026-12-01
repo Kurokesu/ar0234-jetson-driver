@@ -19,6 +19,7 @@ SENSOR="${MODULE#nv_}"
 DEPMOD_CONF="/etc/depmod.d/${PACKAGE_NAME}.conf"
 TUNING_DIR="$SCRIPT_DIR/tuning"
 NVCAM_SETTINGS="/var/nvidia/nvcam/settings"
+NITO_STORE="$NVCAM_SETTINGS/kurokesu"
 EXTLINUX="/boot/extlinux/extlinux.conf"
 REMOVED=0
 
@@ -107,6 +108,18 @@ if [ -d "$TUNING_DIR" ]; then
 			rm -f "$TARGET"
 		fi
 	done
+
+	# Active NITO copies go only if they match one of ours
+	for NITO in "$TUNING_DIR"/*.nito; do
+		STORED="$NITO_STORE/${NITO##*/}"
+		for ACTIVE in "$NVCAM_SETTINGS"/*.nito "$STORED"; do
+			cmp -s "$ACTIVE" "$NITO" || cmp -s "$ACTIVE" "$STORED" || continue
+			REMOVED=1
+			print REMOVE "$ACTIVE"
+			rm -f "$ACTIVE"
+		done
+	done
+	rmdir "$NITO_STORE" 2>/dev/null || true
 fi
 
 if [ "$REMOVED" -eq 0 ]; then
