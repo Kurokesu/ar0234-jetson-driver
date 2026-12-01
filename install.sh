@@ -16,6 +16,31 @@ user_link() {
 	print KEEP "${1##*/} -> $(readlink "$1")"
 }
 
+# Argus skips subdirectories, so inactive per-port variants wait in store
+port_nito() {
+	FAMILY="${1%_*}"
+	POS="${1##*_}"
+	POS="${POS%.nito}"
+	ACTIVE="$NVCAM_SETTINGS/${FAMILY%%_*}_${POS}_${FAMILY#*_}.nito"
+	CHOICE="$1"
+	[ -f "$ACTIVE" ] && CHOICE=""
+	for OLD in "$NITO_STORE/$FAMILY"*"_$POS.nito"; do
+		cmp -s "$OLD" "$ACTIVE" && CHOICE="${OLD##*/}" && break
+	done
+
+	mkdir -p "$NITO_STORE"
+	rm -f "$NITO_STORE/$FAMILY"*"_$POS.nito"
+	cp "$TUNING_DIR/$FAMILY"*"_$POS.nito" "$NITO_STORE/"
+
+	if [ -z "$CHOICE" ]; then
+		print KEEP "${ACTIVE##*/}"
+		return
+	fi
+	[ -f "$NITO_STORE/$CHOICE" ] || CHOICE="$1"
+	print COPY "${ACTIVE##*/} = $CHOICE"
+	cp "$NITO_STORE/$CHOICE" "$ACTIVE"
+}
+
 # Package identity and install paths
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 DKMS_CONF="$SCRIPT_DIR/dkms.conf"
@@ -27,6 +52,7 @@ DKMS_SRC="/usr/src/${PACKAGE_NAME}-${VERSION}"
 DEPMOD_CONF="/etc/depmod.d/${PACKAGE_NAME}.conf"
 TUNING_DIR="$SCRIPT_DIR/tuning"
 NVCAM_SETTINGS="/var/nvidia/nvcam/settings"
+NITO_STORE="$NVCAM_SETTINGS/kurokesu"
 GLOBAL_ISP="$NVCAM_SETTINGS/camera_overrides.isp"
 L4T_MAJOR=$(sed -n 's/^# R\([0-9]*\) .*/\1/p' /etc/nv_tegra_release)
 
@@ -111,9 +137,18 @@ print DKMS "install ${PACKAGE_NAME}/${VERSION}"
 dkms install -m "$PACKAGE_NAME" -v "$VERSION"
 
 # Argus defaults to NITO on L4T 39.2.0 and 39.2.1, to ISP files elsewhere
-if [ "${L4T_MAJOR:-0}" -ge 39 ] && [ -n "$(find "$TUNING_DIR" -name '*.nito' 2>/dev/null)" ]; then
-	print COPY "NITO tuning -> $NVCAM_SETTINGS"
-	cp "$TUNING_DIR"/*.nito "$NVCAM_SETTINGS/"
+if [ "${L4T_MAJOR:-0}" -ge 39 ]; then
+	for NITO in "$TUNING_DIR"/*.nito; do
+		NAME="${NITO##*/}"
+		case "$NAME" in
+		"*.nito" | *_*_*_front.nito | *_*_*_rear.nito) ;;
+		*_front.nito | *_rear.nito) port_nito "$NAME" ;;
+		*)
+			print COPY "$NAME -> $NVCAM_SETTINGS"
+			cp "$NITO" "$NVCAM_SETTINGS/"
+			;;
+		esac
+	done
 fi
 
 # Install ISP tuning
