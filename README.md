@@ -4,6 +4,10 @@
 [![Version](https://img.shields.io/github/v/tag/Kurokesu/ar0234-jetson-driver?sort=semver&filter=v*)](https://github.com/Kurokesu/ar0234-jetson-driver/tags)
 ![JetPack 6.2.1](https://img.shields.io/badge/JetPack_6.2.1-L4T_36.4.4-brightgreen?logo=nvidia&logoColor=white)
 ![JetPack 6.2.2](https://img.shields.io/badge/JetPack_6.2.2-L4T_36.5.0-brightgreen?logo=nvidia&logoColor=white)
+![JetPack 6.2.3](https://img.shields.io/badge/JetPack_6.2.3-L4T_36.5.2-brightgreen?logo=nvidia&logoColor=white)
+![JetPack 7.2](https://img.shields.io/badge/JetPack_7.2-L4T_39.2.0-brightgreen?logo=nvidia&logoColor=white)
+![JetPack 7.2.1](https://img.shields.io/badge/JetPack_7.2.1-L4T_39.2.1-brightgreen?logo=nvidia&logoColor=white)
+![JetPack 7.2.2](https://img.shields.io/badge/JetPack_7.2.2-L4T_39.2.2-brightgreen?logo=nvidia&logoColor=white)
 
 NVIDIA Jetson kernel driver for Onsemi AR0234, a 2.3 MP global shutter 1/2.6" CMOS sensor.
 
@@ -55,7 +59,7 @@ sudo /opt/nvidia/jetson-io/jetson-io.py
 
 Navigate through the menu:
 
-1. Configure Jetson CSI Connector (named "22pin" on 6.2.2, "24pin" on 6.2.1)
+1. Configure Jetson CSI Connector (named "22pin" on 6.2.2+, "24pin" on 6.2.1)
 2. Configure for compatible hardware
 3. Select port configuration:
 
