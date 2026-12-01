@@ -123,10 +123,6 @@ gst-launch-1.0 -e \
       nv3dsink
 ```
 
-On JetPack 7, VIC no longer does the RGB conversion `nvvidconv` needs to feed
-`nveglglessink`, which fails with `NvVicCompose Failed`. `nv3dsink` takes the
-NVMM buffers straight from Argus, so no conversion is needed.
-
 Stream cam1 at 120 fps (C overlay):
 
 ```bash
