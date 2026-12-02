@@ -1,0 +1,4 @@
+# Keep VIC at max clock for high frame rate Argus captures
+# https://forums.developer.nvidia.com/t/got-different-fps-when-using-v4l2-and-gst-launch-nvarguscamera
+# Must sort after 99-tegra-devices.rules, which resets governor via nvpower.sh on VIC events
+SUBSYSTEM=="platform", DEVPATH=="/devices/platform/bus@0/*/15340000.vic", ACTION=="bind|change", RUN+="/bin/sh -c 'echo performance > /sys/class/devfreq/15340000.vic/governor'"
