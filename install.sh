@@ -136,7 +136,7 @@ dkms build -m "$PACKAGE_NAME" -v "$VERSION"
 print DKMS "install ${PACKAGE_NAME}/${VERSION}"
 dkms install -m "$PACKAGE_NAME" -v "$VERSION"
 
-# Argus defaults to NITO on L4T 39.2.0 and 39.2.1, to ISP files elsewhere
+# Argus defaults to NITO on L4T 39.2.0 and 39.2.1, to ISP files on other versions
 if [ "${L4T_MAJOR:-0}" -ge 39 ]; then
 	for NITO in "$TUNING_DIR"/*.nito; do
 		NAME="${NITO##*/}"
