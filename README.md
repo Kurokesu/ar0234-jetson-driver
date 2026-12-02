@@ -143,7 +143,7 @@ Max fps via Argus on cam1, full resolution / binned, Orin NX 16 GB:
 | 6.2.1 to 7.2.1 | 120 / 205 | 120 / 233 |
 | 7.2.2 | 114 / 143 | 120 / 230 |
 
-Optionally, for high frame rate Argus captures, enable VIC `performance` governor and keep it across reboots:
+Enable VIC `performance` governor and keep it across reboots:
 
 ```bash
 echo performance | sudo tee /sys/class/devfreq/15340000.vic/governor
