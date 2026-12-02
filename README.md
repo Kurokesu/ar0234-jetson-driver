@@ -49,7 +49,7 @@ Install script:
 - Builds and installs kernel module via [DKMS](https://github.com/dell/dkms)
 - Pins DKMS module over stock NVIDIA `nv_ar0234` in `/etc/depmod.d/`
 - Builds and copies device tree overlay (`.dtbo`) to `/boot`
-- Installs ISP tuning to `/var/nvidia/nvcam/settings/`
+- Installs ISP tuning, plus NITO tuning on JetPack 7, to `/var/nvidia/nvcam/settings/`
 - Installs udev rule keeping camera RTCPU awake
 
 Use Jetson-IO to configure CSI connector:
@@ -314,11 +314,14 @@ echo 0 | sudo tee /sys/module/nv_ar0234/parameters/test_mode
 | 3 | Fade-to-grey color bar |
 | 256 | Walking 1s (10-bit) |
 
-## ISP tuning
+## Camera tuning
 
-`install.sh` installs tuning for both ports to `/var/nvidia/nvcam/settings/` and retires global `camera_overrides.isp` to `camera_overrides.isp.bak`.
+`install.sh` installs tuning for both ports to `/var/nvidia/nvcam/settings/` and retires global `camera_overrides.isp` to `camera_overrides.isp.bak`:
 
-To restore default ISP parameters, remove tuning files and restart Argus:
+- ISP tuning `kurokesu_234CSI.isp`, linked as front and rear
+- NITO tuning `kurokesu_234CSI_front.nito` and `kurokesu_234CSI_rear.nito` on JetPack 7
+
+To restore default tuning, remove tuning files and restart Argus:
 
 ```bash
 sudo rm /var/nvidia/nvcam/settings/kurokesu_*234CSI*
