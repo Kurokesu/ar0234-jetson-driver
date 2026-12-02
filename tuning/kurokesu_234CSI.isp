@@ -57,6 +57,7 @@ ae.saturation.Video[0] = {100, 100, 100, 100, 100, 100, 100};
 ae.saturation.Video[1] = {100, 100, 100, 100, 100, 100, 100};
 ae.saturation.Video[2] = {100, 100, 100, 100, 100, 100, 100};
 ae.saturation.Video[3] = {100, 100, 100, 100, 100, 100, 100};
+ispDigitalGain.MaxIspDigitalGain = 1;
 sharpness.v5.tab.Preview[0] = { 15, 15, 15, 15, 15, 15, 15 };
 sharpness.v5.tab.Preview[1] = { 15, 15, 15, 15, 15, 15, 15 };
 sharpness.v5.tab.Preview[2] = { 15, 15, 15, 15, 15, 15, 15 };
