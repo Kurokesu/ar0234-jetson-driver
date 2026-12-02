@@ -1,5 +1,6 @@
 # AR0234 kernel driver for NVIDIA Jetson
 
+[![Build](https://github.com/Kurokesu/ar0234-jetson-driver/actions/workflows/build.yml/badge.svg)](https://github.com/Kurokesu/ar0234-jetson-driver/actions/workflows/build.yml)
 [![Code style](https://github.com/Kurokesu/ar0234-jetson-driver/actions/workflows/code-style.yml/badge.svg)](https://github.com/Kurokesu/ar0234-jetson-driver/actions/workflows/code-style.yml)
 [![Version](https://img.shields.io/github/v/tag/Kurokesu/ar0234-jetson-driver?sort=semver&filter=v*)](https://github.com/Kurokesu/ar0234-jetson-driver/tags)
 ![JetPack 6.2.1](https://img.shields.io/badge/JetPack_6.2.1-L4T_36.4.4-brightgreen?logo=nvidia&logoColor=white)
