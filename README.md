@@ -134,13 +134,26 @@ gst-launch-1.0 -e nvarguscamerasrc sensor-id=0 ! \
 ```
 
 > [!IMPORTANT]
-> `nvarguscamerasrc` copies frames through VIC, which caps Argus below 120 fps on default clock. With VIC `performance` governor enabled, Orin NX 16 GB reaches 120 fps in 15 W power mode. Binned mode reaches about 205 fps at 15 W and 233 fps at 25 W. JetPack 7.2.2 needs 25 W for 120 fps and tops out at about 163 fps binned.
+> `nvarguscamerasrc` copies frames through VIC, so high frame rates need VIC `performance` governor. JetPack 7.2.2 also needs CPU `performance` governor and 25 W power mode.
+
+Max fps via Argus on cam1, full resolution / binned, Orin NX 16 GB:
+
+| JetPack | 15 W power mode | 25 W power mode |
+| --- | --- | --- |
+| 6.2.1 to 7.2.1 | 120 / 205 | 120 / 233 |
+| 7.2.2 | 114 / 143 | 120 / 230 |
 
 Optionally, for high frame rate Argus captures, enable VIC `performance` governor and keep it across reboots:
 
 ```bash
 echo performance | sudo tee /sys/class/devfreq/15340000.vic/governor
 sudo cp ~/ar0234-jetson-driver/udev/99-vic-performance.rules /etc/udev/rules.d/
+```
+
+On JetPack 7.2.2 also enable CPU `performance` governor:
+
+```bash
+echo performance | sudo tee /sys/devices/system/cpu/cpufreq/policy*/scaling_governor
 ```
 
 ### nvgstcapture
