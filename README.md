@@ -110,7 +110,7 @@ Single:
 ```bash
 gst-launch-1.0 -e nvarguscamerasrc sensor-id=0 ! \
    'video/x-raw(memory:NVMM),width=1920,height=1200,framerate=30/1' ! \
-   nv3dsink
+   queue ! nv3dsink
 ```
 
 Dual:
@@ -119,10 +119,10 @@ Dual:
 gst-launch-1.0 -e \
    nvarguscamerasrc sensor-id=0 ! \
       'video/x-raw(memory:NVMM),width=1920,height=1200,framerate=30/1' ! \
-      nv3dsink \
+      queue ! nv3dsink \
    nvarguscamerasrc sensor-id=1 ! \
       'video/x-raw(memory:NVMM),width=1920,height=1200,framerate=30/1' ! \
-      nv3dsink
+      queue ! nv3dsink
 ```
 
 Stream cam1 at 120 fps (C overlay):
@@ -130,7 +130,7 @@ Stream cam1 at 120 fps (C overlay):
 ```bash
 gst-launch-1.0 -e nvarguscamerasrc sensor-id=0 ! \
    'video/x-raw(memory:NVMM),width=1920,height=1200,framerate=120/1' ! \
-   nv3dsink
+   queue ! nv3dsink
 ```
 
 > [!IMPORTANT]
