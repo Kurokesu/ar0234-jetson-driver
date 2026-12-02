@@ -93,7 +93,7 @@ int conftest_i2c_driver_struct_remove_return_type_int(struct i2c_driver *i2cd) {
 	return i2cd->remove(NULL);
 }" "NV_I2C_DRIVER_STRUCT_REMOVE_RETURN_TYPE_INT" "types"
 
-# Gates a tegra_pmc member that shifts the camera_common_data layout
+# Gates tegra_pmc member that shifts camera_common_data layout
 print CHECK "tegra_pmc_io_pad_power_enable"
 compile_test "
 #define _LINUX_EFI_H
